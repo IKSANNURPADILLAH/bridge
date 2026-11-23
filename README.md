@@ -12,5 +12,9 @@ nano .env
 ```
 ## Jalankan script
 ```
-sudo screen -dmS 443 node server.js
+sudo screen -dmS 443 node main.js
+```
+## STOP script
+```
+screen -XS 443 quit
 ```
