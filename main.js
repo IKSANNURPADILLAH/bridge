@@ -2,6 +2,13 @@ const fs = require('fs')
 const path = require('path')
 const net = require('net')
 
+function log(msg) {
+    process.stdout.write(msg + '\n')
+}
+function logError(msg) {
+    process.stderr.write(msg + '\n')
+}
+
 try {
     require('dotenv').config()
 } catch (e) {
@@ -21,7 +28,7 @@ try {
 }
 
 process.on('uncaughtException', (err) => {
-    console.error('[CRITICAL ERROR]', err.message)
+    logError('[CRITICAL ERROR] ' + err.message)
 })
 
 const remotehost = process.env.REMOTE_HOST
@@ -30,7 +37,7 @@ const localhost = process.env.LOCAL_HOST || '0.0.0.0'
 const localport = process.env.LOCAL_PORT || 443
 
 if (!localhost || !localport || !remotehost || !remoteport) {
-    console.error('Error: Periksa variabel REMOTE_HOST, REMOTE_PORT, LOCAL_HOST, LOCAL_PORT di .env!')
+    logError('Error: Periksa variabel REMOTE_HOST, REMOTE_PORT, LOCAL_HOST, LOCAL_PORT di .env!')
     process.exit(1)
 }
 
@@ -39,7 +46,7 @@ let activeConnections = 0
 const server = net.createServer((localsocket) => {
     activeConnections++
     const clientAddr = `${localsocket.remoteAddress}:${localsocket.remotePort}`
-    console.log(`[+ KONEKSI] Miner terhubung: ${clientAddr} | Total aktif: ${activeConnections}`)
+    log(`[+ KONEKSI] Miner terhubung: ${clientAddr} | Total aktif: ${activeConnections}`)
 
     localsocket.setNoDelay(true)
   
@@ -55,14 +62,14 @@ const server = net.createServer((localsocket) => {
         if (closed) return
         closed = true
         activeConnections = Math.max(0, activeConnections - 1)
-        console.log(`[- PUTUS] ${clientAddr} | Alasan: ${reason} | Sisa aktif: ${activeConnections}`)
+        log(`[- PUTUS] ${clientAddr} | Alasan: ${reason} | Sisa aktif: ${activeConnections}`)
         localsocket.destroy()
         remotesocket.destroy()
     }
 
     localsocket.on('error', (err) => cleanup(`Miner socket error (${err.message})`))
     remotesocket.on('error', (err) => {
-        console.error(`[! POOL ERROR] Gagal komunikasi dengan pool untuk miner ${clientAddr}: ${err.message}`)
+        logError(`[! POOL ERROR] Gagal komunikasi dengan pool untuk miner ${clientAddr}: ${err.message}`)
         cleanup(`Pool error (${err.message})`)
     })
 
@@ -71,14 +78,14 @@ const server = net.createServer((localsocket) => {
 })
 
 server.on('error', (err) => {
-    console.error('[SERVER ERROR]', err.message)
+    logError('[SERVER ERROR] ' + err.message)
 })
 
 server.listen(localport, localhost, () => {
-    console.log('===========================================================')
-    console.log('        STRATUM BRIDGE (ULTRA-LOW LATENCY EDITION)         ')
-    console.log('===========================================================')
-    console.log(`[*] Local Bridge : ${localhost}:${localport}`)
-    console.log(`[*] Remote Pool : ${remotehost}:${remoteport}`)
-    console.log('===========================================================')
+    log('===========================================================')
+    log('        STRATUM BRIDGE (ULTRA-LOW LATENCY EDITION)         ')
+    log('===========================================================')
+    log(`[*] Local Bridge : ${localhost}:${localport}`)
+    log(`[*] Remote Pool : ${remotehost}:${remoteport}`)
+    log('===========================================================')
 })
