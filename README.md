@@ -14,7 +14,15 @@ nano .env
 ```
 sudo screen -dmS 443 node main.js
 ```
-## STOP script
+## STOP script/screen
 ```
 screen -XS 443 quit
+```
+## Mode detached saat dalam screen
+```
+Ctrl + a
+```
+
+```
+d
 ```
